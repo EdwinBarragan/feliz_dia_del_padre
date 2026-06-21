@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Día del Padre</title>
+    <style>
+        /* --- ESTILOS GENERALES Y PALETA DE COLORES --- */
+        :root {
+            --bg-dark: #0d0f12;
+            --card-bg: #161a1e;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --text-light: #f5f5f7;
+            --text-muted: #a0a5b0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* --- PANTALLA DE BIENVENIDA (INTRO) --- */
+        #intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+
+        .btn-open {
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.4s ease;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+        }
+
+        .btn-open:activate {
+            transform: scale(0.98);
+        }
+
+        /* --- CONTENEDOR DE LA TARJETA --- */
+        .card-container {
+            width: 90%;
+            max-width: 400px;
+            height: 550px;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 
+                        inset 0 0 20px rgba(212, 175, 55, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px) rotateX(10deg);
+            transition: all 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        .card-container.reveal {
+            opacity: 1;
+            transform: translateY(0) rotateX(0);
+        }
+
+        /* --- DISEÑO INTERNO --- */
+        .gold-border-decor {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            pointer-events: none;
+            border-radius: 8px;
+        }
+
+        .header img {
+            width: 45px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+
+        .header h1 {
+            font-family: 'Georgia', serif;
+            font-size: 1.6rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            font-weight: 400;
+            text-transform: uppercase;
+        }
+
+        .content {
+            margin: 20px 0;
+        }
+
+        .phrase {
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: var(--text-light);
+            position: relative;
+        }
+
+        .phrase::before, .phrase::after {
+            content: '"';
+            font-size: 2rem;
+            color: var(--gold-light);
+            opacity: 0.3;
+            position: absolute;
+        }
+        .phrase::before { top: -20px; left: -10px; }
+        .phrase::after { bottom: -40px; right: -10px; }
+
+        .footer .signature {
+            font-size: 0.9rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold-light);
+            margin-bottom: 5px;
+        }
+
+        .footer .sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        /* --- CONTROL DE AUDIO --- */
+        .audio-control {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 1s ease 1s;
+        }
+
+        .card-container.reveal .audio-control {
+            opacity: 0.7;
+        }
+
+        .audio-icon {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        /* Animación sutil de pulso para el botón de entrada */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.1); }
+            50% { box-shadow: 0 0 25px rgba(212, 175, 55, 0.3); }
+            100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.1); }
+        }
+
+        .btn-open {
+            animation: pulse 2.5s infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" src="Mañanitas.mp3" loop></audio>
+
+    <div id="intro-overlay">
+        <button class="btn-open" onclick="openCard()">Abrir con música</button>
+    </div>
+
+    <div class="card-container" id="main-card">
+        <div class="gold-border-decor"></div>
+        
+        <div class="header">
+            <svg style="width:30px; height:30px; fill:var(--gold); margin-bottom:15px;" viewBox="0 0 24 24">
+                <path d="M5,16L3,5L8.5,10L12,4L15.5,10L21,5L19,16H5M19,19A1,1 0 0,1 18,20H6A1,1 0 0,1 5,19V18H19V19Z" />
+            </svg>
+            <h1>Feliz Día del Padre</h1>
+        </div>
+
+        <div class="content">
+            <p class="phrase">
+                Gracias por ser el pilar inquebrantable, la guía en cada paso y el mejor ejemplo de integridad. Tu sabiduría y apoyo silencioso construyen mi camino día con día.
+            </p>
+        </div>
+
+        <div class="footer">
+            <p class="signature">Con profunda admiración</p>
+            <p class="sub">De tu hijo que te ama (EDWIN)</p>
+        </div>
+
+        <button class="audio-control" onclick="toggleAudio(event)">
+            <svg class="audio-icon" viewBox="0 0 24 24" id="mute-icon">
+                <path d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.85 14,18.71V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.77 16.5,12M3,9V15H7L12,20V4L7,9H3Z"/>
+            </svg>
+            <span id="audio-status">Pausar música</span>
+        </button>
+    </div>
+
+    <script>
+        const music = document.getElementById('bg-music');
+        const intro = document.getElementById('intro-overlay');
+        const card = document.getElementById('main-card');
+        const audioStatus = document.getElementById('audio-status');
+        const muteIcon = document.getElementById('mute-icon');
+
+        // Íconos SVG para cambiar el estado visual del botón de audio
+        const iconPlaying = `<path d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.85 14,18.71V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.77 16.5,12M3,9V15H7L12,20V4L7,9H3Z"/>`;
+        const iconMuted = `<path d="M12,4L7,9H3V15H7L12,20V4M16.5,12A4.5,4.5 0 0,0 14,7.97V11.05L16.25,13.31C16.41,12.89 16.5,12.45 16.5,12M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,12.94 18.8,13.84 18.45,14.65L19.97,16.17C20.62,14.9 21,13.5 21,12C21,7.72 18,4.14 14,3.23M4.27,3L3,4.27L7.73,9H3V15H7L12,20V13.27L16.25,17.53C15.58,18.04 14.83,18.42 14,18.57V20.63C15.39,20.45 16.66,19.83 17.74,19L20.73,22L22,20.73L4.27,3Z"/>`;
+
+        function openCard() {
+            // Desvanece la pantalla de inicio
+            intro.style.opacity = '0';
+            intro.style.visibility = 'hidden';
+            
+            // Intenta reproducir el audio inmediatamente tras la interacción
+            music.play().catch(error => {
+                console.log("La autoreproducción fue bloqueada o el archivo no es correcto:", error);
+            });
+
+            // Muestra la tarjeta con una animación suave
+            setTimeout(() => {
+                card.classList.add('reveal');
+            }, 300);
+        }
+
+        function toggleAudio(event) {
+            event.stopPropagation(); // Evita conflictos de clics
+            if (music.paused) {
+                music.play();
+                audioStatus.textContent = "Pausar música";
+                muteIcon.innerHTML = iconPlaying;
+            } else {
+                music.pause();
+                audioStatus.textContent = "Activar música";
+                muteIcon.innerHTML = iconMuted;
+            }
+        }
+    </script>
+</body>
+</html>
